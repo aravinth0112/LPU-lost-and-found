@@ -6,9 +6,17 @@ import { LogIn, Shield, AlertCircle } from 'lucide-react';
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { login } = useAuth();
+  const { user, login, isAdmin } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState('');
+
+  // Auto-redirect if already logged in
+  useEffect(() => {
+    if (user) {
+      if (isAdmin) navigate('/admin', { replace: true });
+      else navigate('/', { replace: true });
+    }
+  }, [user, isAdmin, navigate]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
