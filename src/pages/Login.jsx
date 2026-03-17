@@ -24,11 +24,10 @@ const Login = () => {
 
     if (email === 'admin@lpu.in' && password === 'admin123') {
       login({ email, name: 'LPU Admin', role: 'admin' });
-      // Use replace: true and a tiny timeout to ensure AuthContext has rendered the state change
-      setTimeout(() => navigate('/admin', { replace: true }), 100);
+      // Redirection is handled by the useEffect above
     } else if (email && password) {
       login({ email, name: email.split('@')[0], role: 'user' });
-      setTimeout(() => navigate('/', { replace: true }), 100);
+      // Redirection is handled by the useEffect above
     } else {
       setError('Invalid credentials');
     }
@@ -84,8 +83,8 @@ const Login = () => {
             <div className="flex items-center justify-center gap-2 text-xs font-bold text-secondary opacity-40 uppercase tracking-widest">
                 <Shield className="w-3 h-3" /> Secure Access
             </div>
-            <p className="mt-4 text-sm text-secondary opacity-60">
-                LPU Administrator? Use <code>admin@lpu.in</code>
+            <p className="mt-4 text-[10px] text-secondary opacity-60">
+                LPU Admin? Use <code>admin@lpu.in</code> / <code>admin123</code>
             </p>
         </div>
       </div>
