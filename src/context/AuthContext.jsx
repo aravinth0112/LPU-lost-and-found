@@ -8,7 +8,7 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const savedUser = localStorage.getItem('lpu_user');
+    const savedUser = sessionStorage.getItem('lpu_user');
     if (savedUser) {
       const parsedUser = JSON.parse(savedUser);
       setUser(parsedUser);
@@ -18,13 +18,15 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = (userData) => {
-    localStorage.setItem('lpu_user', JSON.stringify(userData));
+    sessionStorage.setItem('lpu_user', JSON.stringify(userData));
+    sessionStorage.setItem('role', userData.role);
     setUser(userData);
     setIsAdmin(userData.role === 'admin');
   };
 
   const logout = () => {
-    localStorage.removeItem('lpu_user');
+    sessionStorage.removeItem('lpu_user');
+    sessionStorage.removeItem('role');
     setUser(null);
     setIsAdmin(false);
   };

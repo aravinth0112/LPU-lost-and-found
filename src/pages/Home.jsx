@@ -6,7 +6,7 @@ const Home = () => {
   return (
     <div className="flex flex-col">
       {/* Hero */}
-      <header className="bg-gradient-to-br from-orange-50 to-white py-24 border-b border-border">
+      <header className="bg-gradient-to-br from-primary/10 to-background py-24 border-b border-border">
         <div className="container mx-auto px-4 text-center">
           <motion.h1 
             initial={{ opacity: 0, y: 20 }}
@@ -41,7 +41,7 @@ const Home = () => {
       </header>
 
       {/* How It Works */}
-      <section className="py-20 bg-white">
+      <section className="py-20 bg-surface">
         <div className="container mx-auto px-4">
           <h2 className="text-4xl font-extrabold text-center mb-16 text-secondary">How It Works</h2>
           <div className="grid md:grid-cols-3 gap-12 text-center">

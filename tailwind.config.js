@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -8,23 +9,25 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#f59e0b',
-          hover: '#d97706',
+          DEFAULT: 'rgb(var(--color-primary) / <alpha-value>)',
+          hover: 'rgb(var(--color-primary-hover) / <alpha-value>)',
         },
-        secondary: '#0f172a',
-        surface: '#ffffff',
-        background: '#f8fafc',
-        border: '#e2e8f0',
-        danger: '#ef4444',
+        secondary: 'rgb(var(--color-secondary) / <alpha-value>)',
+        surface: 'rgb(var(--color-surface) / <alpha-value>)',
+        background: 'rgb(var(--color-background) / <alpha-value>)',
+        border: 'rgb(var(--color-border) / <alpha-value>)',
+        danger: 'rgb(var(--color-danger) / <alpha-value>)',
         text: {
-          primary: '#0f172a',
-          secondary: '#64748b',
+          primary: 'rgb(var(--color-text-primary) / <alpha-value>)',
+          secondary: 'rgb(var(--color-text-secondary) / <alpha-value>)',
         },
       },
       borderRadius: {
-        'lg': '1rem',
+        'lg': '12px',
         'md': '0.5rem',
         'sm': '0.375rem',
+        'xl': '16px',
+        '2xl': '20px',
       },
       fontFamily: {
         inter: ['Inter', 'sans-serif'],

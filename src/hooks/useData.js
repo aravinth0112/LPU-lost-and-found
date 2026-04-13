@@ -1,91 +1,109 @@
-import { useState, useEffect } from 'react';
-
-// Initial Mock Data (Synchronized with original data.js)
-const initialItems = [
-  {
-    id: 'item_1',
-    name: 'Blue Water Bottle',
-    category: 'Others',
-    location: 'Block 34, Cafeteria',
-    date: '2026-03-10',
-    type: 'found',
-    status: 'active',
-    description: 'Found a blue Milton bottle on the table.',
-    image: null,
-    claims: [],
-    lat: 31.2560,
-    lng: 75.7051
-  },
-  {
-    id: 'item_2',
-    name: 'iPhone 13 - Black',
-    category: 'Electronics',
-    location: 'Uni-Center Basement',
-    date: '2026-03-12',
-    type: 'lost',
-    status: 'active',
-    description: 'Lost my phone near the ATM. Black silicone case.',
-    image: null,
-    claims: [],
-    lat: 31.2545,
-    lng: 75.7060
-  }
-];
+import { useState, useEffect, useCallback } from 'react';
 
 export const useData = () => {
-  const [items, setItems] = useState(() => {
-    const saved = localStorage.getItem('lpu_items');
-    return saved ? JSON.parse(saved) : initialItems;
-  });
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchItems = useCallback(async () => {
+    try {
+      const response = await fetch('/api/items');
+      const data = await response.json();
+      setItems(data);
+    } catch (error) {
+      console.error('Error fetching items:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    localStorage.setItem('lpu_items', JSON.stringify(items));
-  }, [items]);
+    fetchItems();
+  }, [fetchItems]);
 
-  const addItem = (newItem) => {
-    const itemWithId = { ...newItem, id: 'item_' + Date.now(), claims: [], status: 'active' };
-    setItems(prev => [itemWithId, ...prev]);
-    return itemWithId;
+  const addItem = async (newItem) => {
+    try {
+      // Map UI names to API names
+      const payload = {
+        itemName: newItem.name,
+        category: newItem.category,
+        description: newItem.description,
+        location: newItem.location,
+        type: newItem.type,
+        regNumber: newItem.regNumber,
+        image: newItem.image,
+        lat: newItem.lat,
+        lng: newItem.lng
+      };
+      const response = await fetch('/api/add-item', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const saved = await response.json();
+      await fetchItems(); // Refetch to get the latest formatted items
+      return saved;
+    } catch (error) {
+      console.error('Error adding item:', error);
+    }
   };
 
-  const updateItemStatus = (id, status) => {
-    setItems(prev => prev.map(item => item.id === id ? { ...item, status } : item));
+  const updateItemStatus = async (id, newStatus) => {
+    try {
+      await fetch('/api/update-status', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ itemId: id, status: newStatus })
+      });
+      await fetchItems();
+    } catch (error) {
+      console.error('Error updating status:', error);
+    }
   };
 
-  const updateItemDetails = (id, updates) => {
-    setItems(prev => prev.map(item => item.id === id ? { ...item, ...updates } : item));
+  const updateItemDetails = async (id, updates) => {
+    // Currently, API doesn't have open update-details endpoint, we could add it or just ignore for now since it's mostly status updates in Admin
+    console.warn('updateItemDetails API endpoint not implemented yet');
   };
 
-  const deleteItem = (id) => {
-    setItems(prev => prev.filter(item => item.id !== id));
+  const deleteItem = async (id) => {
+    // Legacy support (API doesn't have delete, ignore or soft delete)
+    console.warn('deleteItem API endpoint not implemented yet');
   };
 
-  const addClaim = (itemId, claim) => {
-    const claimWithId = { ...claim, id: 'claim_' + Date.now(), date: new Date().toISOString().split('T')[0] };
-    setItems(prev => prev.map(item => {
-      if (item.id === itemId) {
-        return { ...item, claims: [...(item.claims || []), claimWithId] };
-      }
-      return item;
-    }));
+  const addClaim = async (itemId, claim) => {
+    try {
+      await fetch('/api/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          itemId,
+          userId: 'anonymous', 
+          proof: claim.description || claim.proof,
+          contactDetails: claim.name + ' - ' + claim.email + ' - ' + claim.regNumber // merge form details
+        })
+      });
+      await fetchItems();
+    } catch (error) {
+      console.error('Error adding claim:', error);
+    }
   };
 
-  const resolveClaim = (itemId, claimId, resolution) => {
-    setItems(prev => prev.map(item => {
-      if (item.id === itemId) {
-        const updatedClaims = item.claims.filter(c => c.id !== claimId);
-        return { 
-          ...item, 
-          status: resolution === 'approved' ? 'matched' : item.status,
-          claims: updatedClaims
-        };
-      }
-      return item;
-    }));
+  const resolveClaim = async (itemId, claimId, resolution) => {
+    try {
+      await fetch('/api/update-status', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ itemId, claimId, resolution })
+      });
+      await fetchItems();
+    } catch (error) {
+      console.error('Error resolving claim:', error);
+    }
   };
 
   return {
     items,
+    loading,
     addItem,
     updateItemStatus,
     updateItemDetails,

@@ -1,10 +1,12 @@
 import { useState, useMemo } from 'react';
 import { useData } from '../hooks/useData';
+import { useNavigate } from 'react-router-dom';
 import { Search, Filter, MapPin, Calendar, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const Browse = () => {
   const { items } = useData();
+  const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [type, setType] = useState('all');
   const [category, setCategory] = useState('all');
@@ -27,7 +29,7 @@ const Browse = () => {
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-border mb-8 flex flex-col md:flex-row gap-4 items-end">
+      <div className="bg-surface p-6 rounded-xl shadow-sm border border-border mb-8 flex flex-col md:flex-row gap-4 items-end">
         <div className="flex-grow w-full">
           <label className="block text-sm font-bold text-secondary mb-2">Search</label>
           <div className="relative">
@@ -83,11 +85,11 @@ const Browse = () => {
               key={item.id} 
               className="card group hover:scale-[1.02]"
             >
-              <div className="relative h-48 bg-background flex items-center justify-center overflow-hidden">
+              <div className="relative h-48 bg-surface/50 flex items-center justify-center overflow-hidden border-b border-border">
                 {item.image ? (
                   <img src={item.image} alt={item.name} className="w-full h-full object-cover transition-transform group-hover:scale-110" />
                 ) : (
-                  <div className="text-border group-hover:text-primary/20 transition-colors">
+                  <div className="text-secondary opacity-20 group-hover:text-primary/40 transition-colors flex items-center justify-center">
                     <Search className="w-16 h-16" />
                   </div>
                 )}
@@ -109,7 +111,10 @@ const Browse = () => {
                     <Calendar className="w-4 h-4 text-primary" /> {item.date}
                   </div>
                 </div>
-                <button className="btn btn-outline w-full py-2 text-sm flex items-center justify-center gap-2">
+                <button 
+                  onClick={() => navigate(`/item/${item.id}`)}
+                  className="btn btn-primary w-full py-2.5 text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all shadow-current/10"
+                >
                   <ExternalLink className="w-4 h-4" /> View Details
                 </button>
               </div>
@@ -119,7 +124,7 @@ const Browse = () => {
       </div>
 
       {filteredItems.length === 0 && (
-        <div className="text-center py-24 bg-white rounded-2xl border-2 border-dashed border-border mt-8">
+        <div className="text-center py-24 bg-surface rounded-2xl border-2 border-dashed border-border mt-8">
           <Search className="w-16 h-16 mx-auto text-border mb-4" />
           <h3 className="text-xl font-bold text-secondary opacity-50">No items found matching your criteria.</h3>
         </div>

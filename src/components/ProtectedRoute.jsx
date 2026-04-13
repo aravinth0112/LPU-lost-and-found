@@ -18,8 +18,8 @@ const ProtectedRoute = ({ children, adminOnly = false }) => {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (adminOnly && !isAdmin) {
-    // If it's an admin page but the user is not an admin, send them home
+  if (adminOnly && user.role !== 'admin') {
+    // If it's an admin page but the user is not an admin, redirect to home page
     return <Navigate to="/" replace />;
   }
 

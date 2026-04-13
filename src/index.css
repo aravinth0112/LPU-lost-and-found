@@ -2,13 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --primary-color: #f59e0b;
-  --secondary-color: #0f172a;
+@layer base {
+  :root {
+    --color-primary: 245 158 11;
+    --color-primary-hover: 217 119 6;
+    --color-secondary: 15 23 42;
+    --color-surface: 255 255 255;
+    --color-background: 248 250 252;
+    --color-border: 226 232 240;
+    --color-danger: 239 68 68;
+    --color-text-primary: 15 23 42;
+    --color-text-secondary: 100 116 139;
+  }
+
+  .dark {
+    --color-primary: 249 115 22;
+    --color-primary-hover: 234 88 12;
+    --color-secondary: 241 245 249;
+    --color-surface: 30 41 59;
+    --color-background: 15 23 42;
+    --color-border: 51 65 85;
+    --color-danger: 239 68 68;
+    --color-text-primary: 241 245 249;
+    --color-text-secondary: 148 163 184;
+  }
 }
 
 body {
-  @apply bg-slate-50 text-text-primary font-inter;
+  @apply bg-background text-text-primary font-inter transition-colors duration-300;
 }
 
 @layer components {
@@ -25,11 +46,11 @@ body {
   }
 
   .card {
-    @apply bg-white rounded-lg shadow-sm border border-border overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-md;
+    @apply bg-surface rounded-lg shadow-md border border-border overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-secondary/10;
   }
 
   .form-control {
-    @apply w-full px-4 py-3 rounded-xl border border-border bg-white text-secondary outline-none transition-all duration-200 focus:border-primary focus:ring-4 focus:ring-primary/10 placeholder:text-secondary/30;
+    @apply w-full px-4 py-3 rounded-lg border border-border bg-surface text-secondary outline-none transition-all duration-300 focus:border-primary focus:ring-4 focus:ring-primary/10 placeholder:text-secondary/30 shadow-inner;
   }
 }
 

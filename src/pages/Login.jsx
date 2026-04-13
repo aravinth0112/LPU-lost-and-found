@@ -1,14 +1,26 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { useNavigate } from 'react-router-dom';
 import { LogIn, Shield, AlertCircle } from 'lucide-react';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [selectedRole, setSelectedRole] = useState('student');
   const { user, login, isAdmin } = useAuth();
+  const { theme } = useTheme();
   const navigate = useNavigate();
   const [error, setError] = useState('');
+
+  // Force Light Mode on Login Component exclusively
+  useEffect(() => {
+    document.documentElement.classList.remove('dark');
+    return () => {
+      // Restore currently selected theme on un-mount
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    };
+  }, [theme]);
 
   // Auto-redirect if already logged in
   useEffect(() => {
@@ -22,14 +34,18 @@ const Login = () => {
     e.preventDefault();
     setError('');
 
-    if (email === 'admin@lpu.in' && password === 'admin123') {
-      login({ email, name: 'LPU Admin', role: 'admin' });
-      // Redirection is handled by the useEffect above
-    } else if (email && password) {
-      login({ email, name: email.split('@')[0], role: 'user' });
-      // Redirection is handled by the useEffect above
+    if (selectedRole === 'admin') {
+      if (email === 'admin@lpu.in' && password === 'admin123') {
+        login({ email, name: 'LPU Admin', role: 'admin' });
+      } else {
+        setError('Invalid admin credentials. Please try again.');
+      }
     } else {
-      setError('Invalid credentials');
+      if (email && password) {
+        login({ email, name: email.split('@')[0], role: 'student' });
+      } else {
+        setError('Please provide your student email and password');
+      }
     }
   };
 
@@ -53,12 +69,23 @@ const Login = () => {
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
+            <label className="block text-sm font-bold text-secondary mb-2">Select Role</label>
+            <select
+              className="form-control cursor-pointer"
+              value={selectedRole}
+              onChange={(e) => setSelectedRole(e.target.value)}
+            >
+              <option value="student">Student</option>
+              <option value="admin">Administrator</option>
+            </select>
+          </div>
+          <div>
             <label className="block text-sm font-bold text-secondary mb-2">Email Address</label>
             <input 
               type="email" 
               required
               className="form-control"
-              placeholder="student@lpu.in"
+              placeholder={selectedRole === 'admin' ? "admin@lpu.in" : "student@lpu.in"}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />

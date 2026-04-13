@@ -1,17 +1,24 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Search, Menu, X, LogOut, Shield } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import { Search, Menu, X, LogOut, Shield, Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
 
 const Navbar = () => {
   const { user, isAdmin, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
+
+  const isAdminPage = location.pathname === '/admin';
 
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
+
+  if (!user) return null;
 
   return (
     <nav className="bg-surface shadow-sm sticky top-0 z-50 py-4">
@@ -23,15 +30,24 @@ const Navbar = () => {
 
         {/* Desktop Links */}
         <div className="hidden md:flex items-center gap-6">
-          <Link to="/" className="text-secondary font-medium hover:text-primary transition-colors">Home</Link>
-          <Link to="/browse" className="text-secondary font-medium hover:text-primary transition-colors">Browse</Link>
-          <Link to="/report-lost" className="text-secondary font-medium hover:text-primary transition-colors">Report Lost</Link>
-          <Link to="/report-found" className="text-secondary font-medium hover:text-primary transition-colors">Report Found</Link>
-          {isAdmin && (
-            <Link to="/admin" className="text-secondary font-medium hover:text-primary flex items-center gap-1">
-              <Shield className="w-4 h-4" /> Admin
-            </Link>
+          {!isAdminPage && (
+            <>
+              <Link to="/" className="text-secondary font-medium hover:text-primary transition-colors">Home</Link>
+              <Link to="/browse" className="text-secondary font-medium hover:text-primary transition-colors">Browse</Link>
+              <Link to="/report-lost" className="text-secondary font-medium hover:text-primary transition-colors">Report Lost</Link>
+              <Link to="/report-found" className="text-secondary font-medium hover:text-primary transition-colors">Report Found</Link>
+              {isAdmin && (
+                <Link to="/admin" className="text-secondary font-medium hover:text-primary flex items-center gap-1">
+                  <Shield className="w-4 h-4" /> Admin
+                </Link>
+              )}
+            </>
           )}
+
+          <button onClick={toggleTheme} className="text-secondary hover:text-primary transition-colors p-2 rounded-full hover:bg-surface border border-transparent shadow-sm">
+            {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          </button>
+
           {user ? (
             <button onClick={handleLogout} className="text-danger font-bold flex items-center gap-1 hover:opacity-80 transition-opacity">
               <LogOut className="w-4 h-4" /> Sign Out
@@ -50,11 +66,19 @@ const Navbar = () => {
       {/* Mobile Menu */}
       {isOpen && (
         <div className="md:hidden bg-surface border-t border-border p-4 flex flex-col gap-4 animate-in fade-in slide-in-from-top-4">
-          <Link to="/" className="text-secondary font-medium" onClick={() => setIsOpen(false)}>Home</Link>
-          <Link to="/browse" className="text-secondary font-medium" onClick={() => setIsOpen(false)}>Browse</Link>
-          <Link to="/report-lost" className="text-secondary font-medium" onClick={() => setIsOpen(false)}>Report Lost</Link>
-          <Link to="/report-found" className="text-secondary font-medium" onClick={() => setIsOpen(false)}>Report Found</Link>
-          {isAdmin && <Link to="/admin" className="text-secondary font-medium" onClick={() => setIsOpen(false)}>Admin</Link>}
+          {!isAdminPage && (
+            <>
+              <Link to="/" className="text-secondary font-medium" onClick={() => setIsOpen(false)}>Home</Link>
+              <Link to="/browse" className="text-secondary font-medium" onClick={() => setIsOpen(false)}>Browse</Link>
+              <Link to="/report-lost" className="text-secondary font-medium" onClick={() => setIsOpen(false)}>Report Lost</Link>
+              <Link to="/report-found" className="text-secondary font-medium" onClick={() => setIsOpen(false)}>Report Found</Link>
+              {isAdmin && <Link to="/admin" className="text-secondary font-medium" onClick={() => setIsOpen(false)}>Admin</Link>}
+            </>
+          )}
+          
+          <button onClick={() => { toggleTheme(); setIsOpen(false); }} className="flex items-center gap-2 text-secondary font-medium">
+            {theme === 'dark' ? <><Sun className="w-5 h-5" /> Light Mode</> : <><Moon className="w-5 h-5" /> Dark Mode</>}
+          </button>
           {user ? (
             <button onClick={handleLogout} className="text-danger font-bold text-left">Sign Out</button>
           ) : (
