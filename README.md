@@ -50,4 +50,4 @@ Node.js | Express.js | MongoDB | Mongoose | REST API | React
 ### Contributors
 
 - [Aravinth R](https://github.com/aravinth0112)
-- [Nishanta](https://github.com/nishanta2002)
+- [Nishanta](https://github.com/nishanta2002) 
