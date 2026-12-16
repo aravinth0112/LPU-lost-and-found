@@ -29,3 +29,25 @@ npm run build
 ## Contributions
 
 This is a collaborative academic project. Use focused branches and pull requests, document testing, and credit actual contributors to each change.
+
+## Backend Development and Database Integration
+
+The backend was collaboratively developed by Aravinth R and Nishanta.
+
+### Technical Contributions
+
+- Developed REST APIs using Node.js and Express.js.
+- Integrated MongoDB using Mongoose for persistent data storage.
+- Implemented lost and found item management.
+- Developed database schemas for items and ownership claims.
+- Implemented claim submission and status management.
+- Integrated backend APIs with the React frontend.
+
+### Technology Stack
+
+Node.js | Express.js | MongoDB | Mongoose | REST API | React
+
+### Contributors
+
+- [Aravinth R](https://github.com/aravinth0112)
+- [Nishanta](https://github.com/nishanta2002)
